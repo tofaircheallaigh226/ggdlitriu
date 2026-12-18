@@ -1,1 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ga">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Litriú na Gaeilge</title>
+  <!-- Google Fonts suitable for 10-year-olds -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- SheetJS for genuine .xlsx Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
+  <style>
+    :root {
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --secondary: #f59e0b;
+      --bg-color: #f0fdf4;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-color);
+      background-image: radial-gradient(rgba(22, 163, 74, 0.12) 2px, transparent 2px);
+      background-size: 28px 28px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, .fun-font {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand svg {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .brand-titles h1 {
+      font-size: 1.65rem;
+      line-height: 1.1;
+    }
+
+    .brand-titles p {
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: white;
+      color: var(--primary-dark);
+    }
+
+    /* Main container */
+    main {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 1.8rem auto;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
+      border: 3px solid rgba(0, 0, 0, 0.04);
+      position: relative;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mascot Banner */
+    .mascot-hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .speech-bubble {
+      background: #fef9c3;
+      border: 3px solid #facc15;
+      border-radius: 20px;
+      padding: 1rem 1.4rem;
+      max-width: 440px;
+      font-size: 1.1rem;
+      color: #854d0e;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(250, 204, 21, 0.2);
+    }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+      color: var(--text-main);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      transition: border-color 0.2s;
+      margin-bottom: 1.1rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 16px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--primary-dark);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      box-shadow: 0 5px 0 #b45309;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      box-shadow: 0 5px 0 #1d4ed8;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      box-shadow: 0 5px 0 #b91c1c;
+    }
+
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.95rem;
+      border-radius: 12px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    }
+
+    /* Spelling Arena */
+    .progress-bar-wrap {
+      background: #e2e8f0;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .quiz-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .listen-zone {
+      text-align: center;
+      margin: 1.2rem 0;
+    }
+
+    .big-speaker-btn {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), #f97316);
+      color: white;
+      border: 5px solid #fff7ed;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+
+    .big-speaker-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .big-speaker-btn.speaking {
+      animation: pulseRing 1.1s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+      70% { box-shadow: 0 0 0 20px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    .spelling-display {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      text-align: center;
+      padding: 0.85rem;
+      border: 3px solid var(--primary);
+      border-radius: 18px;
+      background: #f8fafc;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+    }
+
+    /* Visual QWERTY + Fada Keyboard */
+    .keyboard-container {
+      background: #f1f5f9;
+      padding: 1rem;
+      border-radius: 20px;
+      margin-top: 1rem;
+      user-select: none;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .kb-key {
+      background: white;
+      border: 2px solid #cbd5e1;
+      border-bottom-width: 4px;
+      border-radius: 10px;
+      min-width: 44px;
+      height: 46px;
+      padding: 0 8px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.08s ease;
+    }
+
+    .kb-key.fada-key {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .kb-key.wide-key {
+      min-width: 90px;
+      font-size: 0.95rem;
+    }
+
+    .kb-key.space-key {
+      min-width: 180px;
+      font-size: 0.95rem;
+    }
+
+    .kb-key:active, .kb-key.active-press {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary-dark);
+    }
+
+    .feedback-banner {
+      text-align: center;
+      padding: 0.8rem;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+    }
+
+    .feedback-good {
+      background: #dcfce7;
+      color: #166534;
+      border: 2px solid #86efac;
+    }
+
+    .feedback-encourage {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 2px solid #93c5fd;
+    }
+
+    /* Admin Tabs & Tables */
+    .admin-tabs {
+      display: flex;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.65rem 1.2rem;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary-dark);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f8fafc;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .list-item-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .badge-active {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 48px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @media (max-width: 640px) {
+      .kb-key {
+        min-width: 30px;
+        height: 40px;
+        font-size: 0.95rem;
+        padding: 0 4px;
+      }
+      .kb-key.wide-key { min-width: 62px; }
+      .kb-key.space-key { min-width: 120px; }
+      .spelling-display { font-size: 1.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <!-- Cheerful Owl Mascot SVG -->
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="30" fill="#FEF08A" stroke="#CA8A04" stroke-width="3"/>
+        <ellipse cx="32" cy="36" rx="18" ry="17" fill="#854D0E"/>
+        <ellipse cx="32" cy="40" rx="12" ry="11" fill="#FEF9C3"/>
+        <circle cx="25" cy="28" r="6" fill="white"/>
+        <circle cx="39" cy="28" r="6" fill="white"/>
+        <circle cx="25" cy="28" r="3" fill="#1E293B"/>
+        <circle cx="39" cy="28" r="3" fill="#1E293B"/>
+        <polygon points="32,31 28,36 36,36" fill="#F97316"/>
+        <path d="M18 20 L24 23 L22 16 Z" fill="#854D0E"/>
+        <path d="M46 20 L40 23 L42 16 Z" fill="#854D0E"/>
+      </svg>
+      <div class="brand-titles">
+        <h1 id="siteTitleDisplay">Litriú na Gaeilge</h1>
+        <p id="siteSubtitleDisplay">Éist leis an bhfocal agus litrigh é!</p>
+      </div>
+    </div>
+    <div>
+      <button class="nav-btn" id="toggleAdminBtn" onclick="handleNavClick()">🔒 Riarachán an Múinteora</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. PUPIL WELCOME VIEW -->
+    <section id="studentWelcomeView" class="card">
+      <div class="mascot-hero">
+        <!-- Rocket & Stars Art SVG -->
+        <svg width="115" height="115" viewBox="0 0 120 120" fill="none">
+          <circle cx="60" cy="60" r="54" fill="#DCFCE7" stroke="#22C55E" stroke-width="3"/>
+          <path d="M60 22C72 36 76 54 74 72H46C44 54 48 36 60 22Z" fill="#3B82F6" stroke="#1D4ED8" stroke-width="3"/>
+          <polygon points="60,16 52,30 68,30" fill="#EF4444"/>
+          <circle cx="60" cy="48" r="9" fill="#FEF08A" stroke="#1D4ED8" stroke-width="3"/>
+          <path d="M46 62L34 76H46V62Z" fill="#EF4444"/>
+          <path d="M74 62L86 76H74V62Z" fill="#EF4444"/>
+          <path d="M52 74L60 94L68 74H52Z" fill="#F97316"/>
+          <circle cx="28" cy="36" r="4" fill="#FACC15"/>
+          <circle cx="92" cy="42" r="5" fill="#FACC15"/>
+        </svg>
+        <div class="speech-bubble" id="welcomeGreetingDisplay">
+          Fáilte a chara! Cuir isteach d'ainm thíos chun tús a chur leis an scrúdú litrithe! 🌟
+        </div>
+      </div>
+
+      <div style="max-width: 480px; margin: 0 auto;">
+        <label for="pupilNameInput">D'ainm (Ainm an Dalta):</label>
+        <input type="text" id="pupilNameInput" placeholder="m.sh. Aoife Ní Bhriain" autocomplete="off" />
+
+        <label for="pupilListSelect">Liosta na Seachtaine:</label>
+        <select id="pupilListSelect"></select>
+
+        <div style="text-align: center; margin-top: 1.2rem;">
+          <button class="btn" onclick="startSpellingTest()">🚀 Tosaigh an Litriú!</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SPELLING QUIZ ARENA -->
+    <section id="quizArenaView" class="card hidden">
+      <div class="quiz-top-meta">
+        <span id="quizPupilBadge">👤 Dalta: —</span>
+        <span id="quizWordCounter">Focal 1 as 10</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="quizProgressBar"></div>
+      </div>
+
+      <div class="listen-zone">
+        <button class="big-speaker-btn" id="playWordBtn" onclick="speakCurrentWord()" title="Éist leis an bhfocal">
+          <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <p style="margin-top: 0.6rem; font-weight: 800; color: var(--text-muted);" id="audioStatusText">
+          Brúigh an cnaipe chun éisteacht leis an bhfocal 🔊
+        </p>
+      </div>
+
+      <div id="quizFeedback" class="feedback-banner hidden"></div>
+
+      <!-- QWERTY Typed Word Box -->
+      <input
+        type="text"
+        id="spellingInput"
+        class="spelling-display"
+        placeholder="Clóscríobh anseo..."
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+
+      <div style="display: flex; justify-content: center; gap: 0.8rem; flex-wrap: wrap;">
+        <button class="btn btn-secondary" type="button" onclick="speakCurrentWord()">🔁 Éist Arís</button>
+        <button class="btn" type="button" id="submitWordBtn" onclick="submitCurrentWord()">✅ Seol an Focal</button>
+      </div>
+
+      <!-- Interactive QWERTY + Síneadh Fada Keyboard -->
+      <div class="keyboard-container" aria-label="Méarchlár QWERTY">
+        <div class="kb-row" id="kbRowFada"></div>
+        <div class="kb-row" id="kbRow1"></div>
+        <div class="kb-row" id="kbRow2"></div>
+        <div class="kb-row" id="kbRow3"></div>
+        <div class="kb-row" id="kbRow4"></div>
+      </div>
+    </section>
+
+    <!-- 3. PUPIL RESULTS VIEW -->
+    <section id="resultsView" class="card hidden" style="text-align: center;">
+      <!-- Trophy SVG -->
+      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" style="margin-bottom: 0.8rem;">
+        <circle cx="60" cy="60" r="54" fill="#FEF9C3" stroke="#FACC15" stroke-width="4"/>
+        <path d="M40 34H80V56C80 68 71 76 60 76C49 76 40 68 40 56V34Z" fill="#F59E0B" stroke="#B45309" stroke-width="3"/>
+        <path d="M40 40H28C28 52 34 56 40 56" stroke="#B45309" stroke-width="4" fill="none"/>
+        <path d="M80 40H92C92 52 86 56 80 56" stroke="#B45309" stroke-width="4" fill="none"/>
+        <rect x="54" y="76" width="12" height="14" fill="#B45309"/>
+        <rect x="42" y="90" width="36" height="8" rx="4" fill="#92400E"/>
+        <polygon points="60,43 63,50 70,50 64,54 66,61 60,57 54,61 56,54 50,50 57,50" fill="#FEF08A"/>
+      </svg>
+
+      <h2 class="fun-font" style="font-size: 2rem; color: var(--primary-dark);">Maith thú, <span id="resultPupilName"></span>! 🎉</h2>
+      <p style="font-size: 1.25rem; font-weight: 800; margin: 0.6rem 0;" id="resultScoreText"></p>
+      <p style="color: var(--primary-dark); font-weight: 700; margin-bottom: 1.2rem;" id="autoSaveNotice">
+        ✅ Tá do scór sábháilte go huathoibríoch don mhúinteoir!
+      </p>
+
+      <div id="wordReviewContainer" style="max-width: 520px; margin: 0 auto 1.5rem auto; text-align: left;"></div>
+
+      <button class="btn" onclick="resetToHome()">🏠 Fill ar an Tús</button>
+    </section>
+
+    <!-- 4. ADMIN LOGIN MODAL / CARD -->
+    <section id="adminLoginView" class="card hidden" style="max-width: 440px; margin: 0 auto;">
+      <h2 class="fun-font" style="margin-bottom: 0.8rem;">🔐 Riarachán an Múinteora</h2>
+      <p style="margin-bottom: 1rem; color: var(--text-muted);">Cuir isteach uimhir PIN an mhúinteora (Réamhshocrú: <strong>1234</strong>):</p>
+      <input type="password" id="adminPinInput" placeholder="PIN..." />
+      <div style="display: flex; gap: 0.8rem;">
+        <button class="btn" onclick="verifyAdminPin()">Logáil Isteach</button>
+        <button class="btn btn-secondary" onclick="resetToHome()">Cealaigh</button>
+      </div>
+    </section>
+
+    <!-- 5. TEACHER ADMIN DASHBOARD -->
+    <section id="adminDashboardView" class="card hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.2rem;">
+        <h2 class="fun-font" style="font-size: 1.7rem;">🍎 Painéal an Mhúinteora</h2>
+        <button class="btn btn-sm btn-secondary" onclick="resetToHome()">⬅️ Amharc an Dalta</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="tab-btn active" id="tabBtnLists" onclick="switchAdminTab('lists')">📝 Liostaí Focal</button>
+        <button class="tab-btn" id="tabBtnScores" onclick="switchAdminTab('scores')">📊 Scóir & Excel</button>
+        <button class="tab-btn" id="tabBtnTheme" onclick="switchAdminTab('theme')">🎨 Teidil, Dathanna & Abair.ie</button>
+      </div>
+
+      <!-- TAB A: WORD LISTS -->
+      <div id="adminTabLists">
+        <h3 style="margin-bottom: 0.7rem;">Cuir Liosta Nua Seachtaine Leis</h3>
+        <label for="newListTitle">Teideal an Liosta (m.sh. Seachtain 1 - An Scoil):</label>
+        <input type="text" id="newListTitle" placeholder="m.sh. Seachtain 2 - An Aimsir" />
+
+        <label for="newListWords">Focail Ghaeilge (focal amháin ar gach líne nó scartha le camóga):</label>
+        <textarea id="newListWords" rows="5" placeholder="scoil&#10;múinteoir&#10;leabhar&#10;peann&#10;fuinneog"></textarea>
+
+        <button class="btn btn-sm" onclick="addNewWordList()">➕ Sábháil an Liosta</button>
+
+        <h3 style="margin: 1.8rem 0 0.8rem 0;">Liostaí Reatha</h3>
+        <div id="savedListsContainer"></div>
+      </div>
+
+      <!-- TAB B: SCORES & EXCEL EXPORT -->
+      <div id="adminTabScores" class="hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;">
+          <h3>Torthaí na nDaltaí (<span id="scoreCountBadge">0</span>)</h3>
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <button class="btn btn-sm" onclick="exportScoresToExcel()">📥 Íoslódáil Excel (.xlsx)</button>
+            <button class="btn btn-sm btn-danger" onclick="clearAllScores()">🗑️ Glan na Scóir</button>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Dáta</th>
+                <th>Ainm an Dalta</th>
+                <th>Liosta</th>
+                <th>Scór</th>
+                <th>Céatadán</th>
+                <th>Mionsonraí</th>
+              </tr>
+            </thead>
+            <tbody id="scoresTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB C: CUSTOMISATION & ABAIR SETTINGS -->
+      <div id="adminTabTheme" class="hidden">
+        <h3 style="margin-bottom: 0.8rem;">Saincheap Teidil & Dathanna an tSuímh</h3>
+        <label for="cfgSiteTitle">Príomhtheideal an tSuímh:</label>
+        <input type="text" id="cfgSiteTitle" />
+
+        <label for="cfgSiteSubtitle">Fotheideal:</label>
+        <input type="text" id="cfgSiteSubtitle" />
+
+        <label for="cfgWelcomeMsg">Teachtaireacht Fáilte don Dalta:</label>
+        <input type="text" id="cfgWelcomeMsg" />
+
+        <div class="color-grid">
+          <div>
+            <label for="cfgPrimaryColor">Príomhdhath:</label>
+            <input type="color" id="cfgPrimaryColor" />
+          </div>
+          <div>
+            <label for="cfgSecondaryColor">Dath Cnaipe / Béime:</label>
+            <input type="color" id="cfgSecondaryColor" />
+          </div>
+          <div>
+            <label for="cfgBgColor">Dath an Chúlra:</label>
+            <input type="color" id="cfgBgColor" />
+          </div>
+        </div>
+
+        <hr style="margin: 1.4rem 0; border: none; border-top: 2px solid #e2e8f0;" />
+
+        <h3 style="margin-bottom: 0.8rem;">Socruithe Abair.ie & Bailiú Scór</h3>
+        <label for="cfgDialect">Canúint Ghaeilge (Abair.ie):</label>
+        <select id="cfgDialect">
+          <option value="ga_UL_anb_piper">Cúige Uladh (Gaoth Dobhair - Áine)</option>
+          <option value="ga_CO_snc_piper">Cúige Chonnacht (Conamara - Sibéal)</option>
+          <option value="ga_MU_nnc_piper">Cúige Mumhan (Corca Dhuibhne - Neasa)</option>
+        </select>
+
+        <label for="cfgAbairKey">Eochair API Abair.ie:</label>
+        <input type="text" id="cfgAbairKey" />
+
+        <label for="cfgWebhookUrl">URL Google Sheets Apps Script (Roghnach - chun scóir a bhailiú ó ríomhairí éagsúla):</label>
+        <input type="text" id="cfgWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+
+        <label for="cfgAdminPin">Uimhir PIN an Mhúinteora:</label>
+        <input type="text" id="cfgAdminPin" />
+
+        <button class="btn" onclick="saveThemeAndSettings()">💾 Sábháil na Socruithe</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =====================================================
+    // DEFAULT STATE & STORAGE (AS GAEILGE)
+    // =====================================================
+    const STORAGE_KEYS = {
+      CONFIG: 'litriu_gaeilge_config_v1',
+      LISTS: 'litriu_gaeilge_lists_v1',
+      SCORES: 'litriu_gaeilge_scores_v1'
+    };
+
+    const defaultConfig = {
+      siteTitle: 'Litriú na Gaeilge',
+      siteSubtitle: 'Éist leis an bhfocal agus litrigh é!',
+      welcomeMsg: "Fáilte a chara! Cuir isteach d'ainm thíos chun tús a chur leis an scrúdú litrithe! 🌟",
+      primaryColor: '#16a34a',
+      secondaryColor: '#f59e0b',
+      bgColor: '#f0fdf4',
+      dialectVoice: 'ga_UL_anb_piper',
+      abairApiKey: '4d12a74e1fc5a5e049ec0d765dc7d7154e81b3262d7fdef6516ae435551582c7',
+      webhookUrl: '',
+      adminPin: '1234'
+    };
+
+    const defaultWordLists = [
+      {
+        id: 'seachtain-1',
+        title: 'Seachtain 1 - An Scoil',
+        active: true,
+        words: ['scoil', 'múinteoir', 'leabhar', 'peann', 'fuinneog', 'doras', 'cáirdiúil', 'clós', 'cathaoir', 'bord']
+      },
+      {
+        id: 'seachtain-2',
+        title: 'Seachtain 2 - An Aimsir',
+        active: false,
+        words: ['grianmhar', 'báisteach', 'scamall', 'gaoth', 'sneachta', 'fuacht', 'teocht', 'bogha báistí']
+      }
+    ];
+
+    let appConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONFIG)) || defaultConfig;
+    let wordLists = JSON.parse(localStorage.getItem(STORAGE_KEYS.LISTS)) || defaultWordLists;
+    let pupilScores = JSON.parse(localStorage.getItem(STORAGE_KEYS.SCORES)) || [];
+
+    // Audio Cache so repeated listens don't re-hit Abair API
+    const audioCache = new Map();
+    let currentAudioObj = null;
+
+    // Quiz session state
+    let quizSession = {
+      pupilName: '',
+      listTitle: '',
+      words: [],
+      currentIndex: 0,
+      attempts: []
+    };
+
+    // =====================================================
+    // INITIALISATION & THEME
+    // =====================================================
+    function initApp() {
+      applyConfigToUI();
+      populatePupilListDropdown();
+      buildVisualQwertyKeyboard();
+      setupPhysicalKeyboardListeners();
+    }
+
+    function applyConfigToUI() {
+      document.documentElement.style.setProperty('--primary', appConfig.primaryColor);
+      document.documentElement.style.setProperty('--primary-dark', shadeColor(appConfig.primaryColor, -18));
+      document.documentElement.style.setProperty('--secondary', appConfig.secondaryColor);
+      document.documentElement.style.setProperty('--bg-color', appConfig.bgColor);
+
+      document.title = appConfig.siteTitle;
+      document.getElementById('siteTitleDisplay').textContent = appConfig.siteTitle;
+      document.getElementById('siteSubtitleDisplay').textContent = appConfig.siteSubtitle;
+      document.getElementById('welcomeGreetingDisplay').textContent = appConfig.welcomeMsg;
+    }
+
+    function shadeColor(hex, percent) {
+      let num = parseInt(hex.replace('#', ''), 16),
+          amt = Math.round(2.55 * percent),
+          R = (num >> 16) + amt,
+          G = (num >> 8 & 0x00FF) + amt,
+          B = (num & 0x0000FF) + amt;
+      return '#' + (
+        0x1000000 +
+        (R < 255 ? (R < 1 ? 0 : R) : 255) * 0x10000 +
+        (G < 255 ? (G < 1 ? 0 : G) : 255) * 0x100 +
+        (B < 255 ? (B < 1 ? 0 : B) : 255)
+      ).toString(16).slice(1);
+    }
+
+    function populatePupilListDropdown() {
+      const sel = document.getElementById('pupilListSelect');
+      sel.innerHTML = '';
+      // Put active list first
+      const sorted = [...wordLists].sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0));
+      sorted.forEach(list => {
+        const opt = document.createElement('option');
+        opt.value = list.id;
+        opt.textContent = `${list.title} (${list.words.length} bhfocal)${list.active ? ' ⭐' : ''}`;
+        sel.appendChild(opt);
+      });
+    }
+
+    // =====================================================
+    // QWERTY + SÍNEADH FADA KEYBOARD
+    // =====================================================
+    function buildVisualQwertyKeyboard() {
+      const fadaChars = ['á', 'é', 'í', 'ó', 'ú'];
+      const row1 = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
+      const row2 = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
+      const row3 = ['z', 'x', 'c', 'v', 'b', 'n', 'm', '-'];
+
+      renderKeyRow('kbRowFada', fadaChars, 'fada-key');
+      renderKeyRow('kbRow1', row1);
+      renderKeyRow('kbRow2', row2);
+      renderKeyRow('kbRow3', row3);
+
+      const row4El = document.getElementById('kbRow4');
+      row4El.innerHTML = '';
+
+      const spaceBtn = document.createElement('button');
+      spaceBtn.type = 'button';
+      spaceBtn.className = 'kb-key space-key';
+      spaceBtn.dataset.key = ' ';
+      spaceBtn.textContent = 'Spás';
+      spaceBtn.onclick = () => insertKeyChar(' ');
+
+      const backBtn = document.createElement('button');
+      backBtn.type = 'button';
+      backBtn.className = 'kb-key wide-key';
+      backBtn.dataset.key = 'backspace';
+      backBtn.textContent = '⌫ Scrios';
+      backBtn.onclick = () => handleBackspace();
+
+      row4El.appendChild(spaceBtn);
+      row4El.appendChild(backBtn);
+    }
+
+    function renderKeyRow(containerId, keys, extraClass = '') {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      keys.forEach(k => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `kb-key ${extraClass}`.trim();
+        btn.dataset.key = k;
+        btn.textContent = k;
+        btn.onclick = () => insertKeyChar(k);
+        container.appendChild(btn);
+      });
+    }
+
+    function insertKeyChar(ch) {
+      const input = document.getElementById('spellingInput');
+      input.value += ch;
+      input.focus();
+      flashVisualKey(ch);
+    }
+
+    function handleBackspace() {
+      const input = document.getElementById('spellingInput');
+      input.value = input.value.slice(0, -1);
+      input.focus();
+      flashVisualKey('backspace');
+    }
+
+    function flashVisualKey(keyVal) {
+      const normalized = keyVal.toLowerCase();
+      const btn = document.querySelector(`.kb-key[data-key="${CSS.escape(normalized)}"]`);
+      if (btn) {
+        btn.classList.add('active-press');
+        setTimeout(() => btn.classList.remove('active-press'), 140);
+      }
+    }
+
+    function setupPhysicalKeyboardListeners() {
+      const input = document.getElementById('spellingInput');
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitCurrentWord();
+          return;
+        }
+        if (e.key === 'Backspace') {
+          flashVisualKey('backspace');
+        } else if (e.key.length === 1) {
+          flashVisualKey(e.key);
+        }
+      });
+    }
+
+    // =====================================================
+    // ABAIR.IE IRISH SPEECH SYNTHESIS INTEGRATION
+    // =====================================================
+    async function speakWordWithAbair(word) {
+      const btn = document.getElementById('playWordBtn');
+      const statusEl = document.getElementById('audioStatusText');
+      const cacheKey = `${appConfig.dialectVoice}::${word.trim().toLowerCase()}`;
+
+      if (currentAudioObj) {
+        currentAudioObj.pause();
+        currentAudioObj = null;
+      }
+
+      btn.classList.add('speaking');
+      statusEl.textContent = 'Ag lódáil na fuaime ó Abair.ie... 🎧';
+
+      try {
+        if (audioCache.has(cacheKey)) {
+          await playAudioSource(audioCache.get(cacheKey));
+          statusEl.textContent = 'Éist go cúramach agus clóscríobh an focal! ✍️';
+          btn.classList.remove('speaking');
+          return;
+        }
+
+        const audioSrc = await fetchAbairAudio(word, appConfig.dialectVoice, appConfig.abairApiKey);
+        audioCache.set(cacheKey, audioSrc);
+        await playAudioSource(audioSrc);
+        statusEl.textContent = 'Éist go cúramach agus clóscríobh an focal! ✍️';
+      } catch (err) {
+        console.warn('Abair.ie earráid:', err);
+        statusEl.textContent = '⚠️ Níorbh fhéidir ceangal le Abair.ie — ag baint triail as glór an bhrabhsálaí...';
+        fallbackBrowserIrishTTS(word);
+      } finally {
+        btn.classList.remove('speaking');
+      }
+    }
+
+    async function fetchAbairAudio(text, voiceCode, apiKey) {
+      // 1. Try authenticated Abair API v4 / v3 with provided API key
+      const authenticatedEndpoints = [
+        {
+          url: 'https://api.abair.ie/v4/synthesis',
+          options: {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${apiKey}`,
+              'X-API-Key': apiKey
+            },
+            body: JSON.stringify({
+              input: text,
+              voice: voiceCode,
+              speed: 0.95
+            })
+          }
+        },
+        {
+          url: `https://api.abair.ie/v3/synthesis?input=${encodeURIComponent(text)}&voice=${encodeURIComponent(voiceCode)}`,
+          options: {
+            method: 'GET',
+            headers: {
+              'Authorization': `Bearer ${apiKey}`,
+              'X-API-Key': apiKey
+            }
+          }
+        },
+        // 2. Public Abair synthesis endpoint fallback (Trinity College Dublin ABAIR service)
+        {
+          url: `https://synthesis.abair.ie/api/synthesise?input=${encodeURIComponent(text)}&voice=${encodeURIComponent(voiceCode)}&normalise=true`,
+          options: { method: 'GET' }
+        }
+      ];
+
+      let lastError = null;
+
+      for (const endpoint of authenticatedEndpoints) {
+        try {
+          const resp = await fetch(endpoint.url, endpoint.options);
+          if (!resp.ok) continue;
+
+          const contentType = resp.headers.get('content-type') || '';
+          if (contentType.includes('audio/')) {
+            const blob = await resp.blob();
+            return URL.createObjectURL(blob);
+          }
+
+          const data = await resp.json();
+          const b64 = data.audioContent || data.audio || (data.data && data.data.audioContent);
+          if (b64) {
+            if (b64.startsWith('data:audio')) return b64;
+            return `data:audio/wav;base64,${b64}`;
+          }
+        } catch (e) {
+          lastError = e;
+        }
+      }
+
+      throw lastError || new Error('Theip ar gach pointe ceangail Abair.ie');
+    }
+
+    function playAudioSource(src) {
+      return new Promise((resolve, reject) => {
+        const audio = new Audio(src);
+        currentAudioObj = audio;
+        audio.onended = () => resolve();
+        audio.onerror = (e) => reject(e);
+        audio.play().catch(reject);
+      });
+    }
+
+    function fallbackBrowserIrishTTS(word) {
+      if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(word);
+        utter.lang = 'ga-IE';
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    // =====================================================
+    // SPELLING QUIZ FLOW
+    // =====================================================
+    function startSpellingTest() {
+      const nameInput = document.getElementById('pupilNameInput').value.trim();
+      const listId = document.getElementById('pupilListSelect').value;
+
+      if (!nameInput) {
+        alert("Cuir isteach d'ainm ar dtús, le do thoil!");
+        document.getElementById('pupilNameInput').focus();
+        return;
+      }
+
+      const chosenList = wordLists.find(l => l.id === listId);
+      if (!chosenList || chosenList.words.length === 0) {
+        alert('Níl aon fhocal sa liosta seo fós!');
+        return;
+      }
+
+      quizSession = {
+        pupilName: nameInput,
+        listTitle: chosenList.title,
+        words: [...chosenList.words],
+        currentIndex: 0,
+        attempts: []
+      };
+
+      showSection('quizArenaView');
+      loadCurrentQuizWord();
+    }
+
+    function loadCurrentQuizWord() {
+      const idx = quizSession.currentIndex;
+      const total = quizSession.words.length;
+
+      document.getElementById('quizPupilBadge').textContent = `👤 Dalta: ${quizSession.pupilName}`;
+      document.getElementById('quizWordCounter').textContent = `Focal ${idx + 1} as ${total}`;
+      document.getElementById('quizProgressBar').style.width = `${(idx / total) * 100}%`;
+
+      const input = document.getElementById('spellingInput');
+      input.value = '';
+      input.disabled = false;
+      input.focus();
+
+      document.getElementById('submitWordBtn').disabled = false;
+      document.getElementById('quizFeedback').classList.add('hidden');
+
+      speakCurrentWord();
+    }
+
+    function speakCurrentWord() {
+      const word = quizSession.words[quizSession.currentIndex];
+      if (word) {
+        speakWordWithAbair(word);
+        document.getElementById('spellingInput').focus();
+      }
+    }
+
+    function submitCurrentWord() {
+      const input = document.getElementById('spellingInput');
+      const pupilTyped = input.value.trim();
+
+      if (!pupilTyped) {
+        input.focus();
+        return;
+      }
+
+      const targetWord = quizSession.words[quizSession.currentIndex].trim();
+      const isCorrect = pupilTyped.toLowerCase() === targetWord.toLowerCase();
+
+      quizSession.attempts.push({
+        target: targetWord,
+        typed: pupilTyped,
+        correct: isCorrect
+      });
+
+      input.disabled = true;
+      document.getElementById('submitWordBtn').disabled = true;
+
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.remove('hidden', 'feedback-good', 'feedback-encourage');
+
+      if (isCorrect) {
+        fb.classList.add('feedback-good');
+        fb.textContent = '🌟 Ar fheabhas! Litriú ceart!';
+      } else {
+        fb.classList.add('feedback-encourage');
+        fb.textContent = '👍 Iarracht mhaith! Ar aghaidh go dtí an chéad fhocal eile!';
+      }
+
+      setTimeout(() => {
+        quizSession.currentIndex++;
+        if (quizSession.currentIndex < quizSession.words.length) {
+          loadCurrentQuizWord();
+        } else {
+          finishQuizAndSaveScore();
+        }
+      }, 1150);
+    }
+
+    async function finishQuizAndSaveScore() {
+      const total = quizSession.words.length;
+      const correctCount = quizSession.attempts.filter(a => a.correct).length;
+      const percentage = Math.round((correctCount / total) * 100);
+
+      const detailsText = quizSession.attempts
+        .map(a => `${a.target} (${a.correct ? '✓' : '✗ ' + a.typed})`)
+        .join(', ');
+
+      const record = {
+        date: new Date().toLocaleString('ga-IE'),
+        pupilName: quizSession.pupilName,
+        listTitle: quizSession.listTitle,
+        score: `${correctCount} / ${total}`,
+        correctCount,
+        totalWords: total,
+        percentage: `${percentage}%`,
+        details: detailsText
+      };
+
+      // Save locally automatically
+      pupilScores.unshift(record);
+      localStorage.setItem(STORAGE_KEYS.SCORES, JSON.stringify(pupilScores));
+
+      // Also push automatically to teacher's Google Sheet webhook if configured
+      const noticeEl = document.getElementById('autoSaveNotice');
+      if (appConfig.webhookUrl && appConfig.webhookUrl.startsWith('http')) {
+        try {
+          await fetch(appConfig.webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(record)
+          });
+          noticeEl.textContent = '✅ Tá do scór seolta chuig bileog an mhúinteora go huathoibríoch!';
+        } catch (err) {
+          noticeEl.textContent = '✅ Tá do scór sábháilte ar an ngléas seo don mhúinteoir!';
+        }
+      } else {
+        noticeEl.textContent = '✅ Tá do scór sábháilte go huathoibríoch don mhúinteoir!';
+      }
+
+      // Render Results View
+      document.getElementById('resultPupilName').textContent = quizSession.pupilName;
+      document.getElementById('resultScoreText').textContent =
+        `Fuair tú ${correctCount} as ${total} (${percentage}%) ar "${quizSession.listTitle}"!`;
+
+      const reviewDiv = document.getElementById('wordReviewContainer');
+      reviewDiv.innerHTML = quizSession.attempts.map(a => `
+        <div style="display:flex; justify-content:space-between; padding:0.55rem 0.9rem; margin-bottom:0.4rem; border-radius:12px; background:${a.correct ? '#dcfce7' : '#fee2e2'}; font-weight:700;">
+          <span>${a.correct ? '✅' : '❌'} <strong>${a.target}</strong></span>
+          <span>${a.correct ? 'Ceart!' : `Scríobh tú: "${a.typed}"`}</span>
+        </div>
+      `).join('');
+
+      showSection('resultsView');
+      launchConfetti();
+    }
+
+    // =====================================================
+    // ADMIN PANEL & EXCEL (.XLSX) EXPORT
+    // =====================================================
+    function handleNavClick() {
+      const adminDashVisible = !document.getElementById('adminDashboardView').classList.contains('hidden');
+      if (adminDashVisible) {
+        resetToHome();
+      } else {
+        document.getElementById('adminPinInput').value = '';
+        showSection('adminLoginView');
+        document.getElementById('adminPinInput').focus();
+      }
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById('adminPinInput').value.trim();
+      if (entered === appConfig.adminPin) {
+        openAdminDashboard();
+      } else {
+        alert('Uimhir PIN mícheart! Bain triail eile as.');
+      }
+    }
+
+    function openAdminDashboard() {
+      renderAdminWordLists();
+      renderAdminScoresTable();
+      loadSettingsIntoInputs();
+      showSection('adminDashboardView');
+    }
+
+    function switchAdminTab(tabName) {
+      ['lists', 'scores', 'theme'].forEach(t => {
+        document.getElementById('adminTab' + capitalize(t)).classList.toggle('hidden', t !== tabName);
+        document.getElementById('tabBtn' + capitalize(t)).classList.toggle('active', t === tabName);
+      });
+      if (tabName === 'scores') renderAdminScoresTable();
+    }
+
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function addNewWordList() {
+      const title = document.getElementById('newListTitle').value.trim();
+      const rawWords = document.getElementById('newListWords').value;
+
+      if (!title || !rawWords.trim()) {
+        alert('Cuir isteach teideal agus ar a laghad focal amháin!');
+        return;
+      }
+
+      const parsedWords = rawWords
+        .split(/[\n,]+/)
+        .map(w => w.trim())
+        .filter(Boolean);
+
+      const newList = {
+        id: 'liosta-' + Date.now(),
+        title,
+        active: wordLists.length === 0,
+        words: parsedWords
+      };
+
+      wordLists.unshift(newList);
+      localStorage.setItem(STORAGE_KEYS.LISTS, JSON.stringify(wordLists));
+
+      document.getElementById('newListTitle').value = '';
+      document.getElementById('newListWords').value = '';
+
+      renderAdminWordLists();
+      populatePupilListDropdown();
+    }
+
+    function setActiveList(id) {
+      wordLists = wordLists.map(l => ({ ...l, active: l.id === id }));
+      localStorage.setItem(STORAGE_KEYS.LISTS, JSON.stringify(wordLists));
+      renderAdminWordLists();
+      populatePupilListDropdown();
+    }
+
+    function deleteWordList(id) {
+      if (!confirm('An bhfuil tú cinnte gur mhaith leat an liosta seo a scriosadh?')) return;
+      wordLists = wordLists.filter(l => l.id !== id);
+      localStorage.setItem(STORAGE_KEYS.LISTS, JSON.stringify(wordLists));
+      renderAdminWordLists();
+      populatePupilListDropdown();
+    }
+
+    function renderAdminWordLists() {
+      const container = document.getElementById('savedListsContainer');
+      if (wordLists.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);">Níl aon liosta focal ann fós.</p>';
+        return;
+      }
+
+      container.innerHTML = wordLists.map(list => `
+        <div class="list-item-card">
+          <div>
+            <strong>${list.title}</strong>
+            ${list.active ? '<span class="badge-active">⭐ Liosta na Seachtaine</span>' : ''}
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-top:0.25rem;">
+              Focail (${list.words.length}): ${list.words.join(', ')}
+            </p>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            ${!list.active ? `<button class="btn btn-sm btn-accent" onclick="setActiveList('${list.id}')">Socraigh mar Phríomhliosta</button>` : ''}
+            <button class="btn btn-sm btn-danger" onclick="deleteWordList('${list.id}')">Scrios</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAdminScoresTable() {
+      document.getElementById('scoreCountBadge').textContent = pupilScores.length;
+      const tbody = document.getElementById('scoresTableBody');
+      if (pupilScores.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Níl aon scór taifeadta fós.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = pupilScores.map(s => `
+        <tr>
+          <td>${s.date}</td>
+          <td><strong>${s.pupilName}</strong></td>
+          <td>${s.listTitle}</td>
+          <td><strong>${s.score}</strong></td>
+          <td>${s.percentage}</td>
+          <td style="font-size:0.85rem;">${s.details}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportScoresToExcel() {
+      if (pupilScores.length === 0) {
+        alert('Níl aon scór le híoslódáil fós!');
+        return;
+      }
+
+      const rowsForExcel = pupilScores.map(s => ({
+        'Dáta': s.date,
+        'Ainm an Dalta': s.pupilName,
+        'Liosta Focal': s.listTitle,
+        'Scór': s.score,
+        'Focail Chearta': s.correctCount,
+        'Iomlán na bhFocal': s.totalWords,
+        'Céatadán': s.percentage,
+        'Mionsonraí Focal ar Fhocal': s.details
+      }));
+
+      const worksheet = XLSX.utils.json_to_sheet(rowsForExcel);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Torthaí Litrithe');
+
+      const fileName = `Torthai_Litrithe_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      XLSX.writeFile(workbook, fileName);
+    }
+
+    function clearAllScores() {
+      if (!confirm('An bhfuil tú cinnte gur mhaith leat gach scór a ghlanadh? (Íoslódáil an comhad Excel ar dtús más gá!)')) return;
+      pupilScores = [];
+      localStorage.setItem(STORAGE_KEYS.SCORES, JSON.stringify(pupilScores));
+      renderAdminScoresTable();
+    }
+
+    function loadSettingsIntoInputs() {
+      document.getElementById('cfgSiteTitle').value = appConfig.siteTitle;
+      document.getElementById('cfgSiteSubtitle').value = appConfig.siteSubtitle;
+      document.getElementById('cfgWelcomeMsg').value = appConfig.welcomeMsg;
+      document.getElementById('cfgPrimaryColor').value = appConfig.primaryColor;
+      document.getElementById('cfgSecondaryColor').value = appConfig.secondaryColor;
+      document.getElementById('cfgBgColor').value = appConfig.bgColor;
+      document.getElementById('cfgDialect').value = appConfig.dialectVoice;
+      document.getElementById('cfgAbairKey').value = appConfig.abairApiKey;
+      document.getElementById('cfgWebhookUrl').value = appConfig.webhookUrl || '';
+      document.getElementById('cfgAdminPin').value = appConfig.adminPin;
+    }
+
+    function saveThemeAndSettings() {
+      appConfig = {
+        siteTitle: document.getElementById('cfgSiteTitle').value.trim() || defaultConfig.siteTitle,
+        siteSubtitle: document.getElementById('cfgSiteSubtitle').value.trim() || defaultConfig.siteSubtitle,
+        welcomeMsg: document.getElementById('cfgWelcomeMsg').value.trim() || defaultConfig.welcomeMsg,
+        primaryColor: document.getElementById('cfgPrimaryColor').value,
+        secondaryColor: document.getElementById('cfgSecondaryColor').value,
+        bgColor: document.getElementById('cfgBgColor').value,
+        dialectVoice: document.getElementById('cfgDialect').value,
+        abairApiKey: document.getElementById('cfgAbairKey').value.trim(),
+        webhookUrl: document.getElementById('cfgWebhookUrl').value.trim(),
+        adminPin: document.getElementById('cfgAdminPin').value.trim() || '1234'
+      };
+
+      localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(appConfig));
+      applyConfigToUI();
+      alert('✅ Sábháladh na socruithe go rathúil!');
+    }
+
+    // =====================================================
+    // NAVIGATION & CELEBRATION CONFETTI
+    // =====================================================
+    function showSection(sectionId) {
+      ['studentWelcomeView', 'quizArenaView', 'resultsView', 'adminLoginView', 'adminDashboardView'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== sectionId);
+      });
+    }
+
+    function resetToHome() {
+      document.getElementById('pupilNameInput').value = '';
+      populatePupilListDropdown();
+      showSection('studentWelcomeView');
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#16a34a', '#f59e0b', '#3b82f6', '#ec4899', '#facc15'];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        size: Math.random() * 8 + 5,
+        speedY: Math.random() * 3 + 2.5,
+        speedX: (Math.random() - 0.5) * 2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        });
+        frames++;
+        if (frames < 170) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
